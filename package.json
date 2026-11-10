@@ -2,7 +2,7 @@
   "name": "cron-expression-parser",
   "version": "1.0.0",
   "private": true,
-  "description": "Parser de expressões cron de 5 campos (minuto hora dia mês weekday)",
+  "description": "5-field cron expression parser (minute hour day month weekday)",
   "type": "module",
   "main": "index.js",
   "exports": {

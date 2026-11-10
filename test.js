@@ -34,7 +34,7 @@ describe('combine', () => {
   });
 });
 
-describe('getSchedules — casos existentes (18)', () => {
+describe('getSchedules - existing cases (18)', () => {
   it('* * * * *', () => {
     assert.deepEqual(
       getSchedules('* * * * *'),
@@ -183,18 +183,18 @@ describe('getSchedules — casos existentes (18)', () => {
   });
 });
 
-describe('limites válidos por campo', () => {
-  it('aceita minuto 0 e 59', () => {
+describe('valid field limits', () => {
+  it('accepts minute 0 and 59', () => {
     assert.deepEqual(getSchedules('0 0 * * *'), [{ hour: 0, minute: 0 }]);
     assert.deepEqual(getSchedules('59 0 * * *'), [{ hour: 0, minute: 59 }]);
   });
 
-  it('aceita hora 0 e 23', () => {
+  it('accepts hour 0 and 23', () => {
     assert.deepEqual(getSchedules('0 0 * * *'), [{ hour: 0, minute: 0 }]);
     assert.deepEqual(getSchedules('0 23 * * *'), [{ hour: 23, minute: 0 }]);
   });
 
-  it('aceita dia 1, 10, 20 e 31', () => {
+  it('accepts day 1, 10, 20 and 31', () => {
     assert.deepEqual(getSchedules('0 0 1 1 *'), [
       { month: 1, day: 1, hour: 0, minute: 0 },
     ]);
@@ -209,7 +209,7 @@ describe('limites válidos por campo', () => {
     ]);
   });
 
-  it('aceita mês 1 e 12', () => {
+  it('accepts month 1 and 12', () => {
     assert.deepEqual(getSchedules('0 0 1 1 *'), [
       { month: 1, day: 1, hour: 0, minute: 0 },
     ]);
@@ -218,7 +218,7 @@ describe('limites válidos por campo', () => {
     ]);
   });
 
-  it('aceita weekday 0 e 6', () => {
+  it('accepts weekday 0 and 6', () => {
     assert.deepEqual(getSchedules('0 0 * * 0'), [
       { weekday: 0, hour: 0, minute: 0 },
     ]);
@@ -228,8 +228,8 @@ describe('limites válidos por campo', () => {
   });
 });
 
-describe('entradas inválidas', () => {
-  it('rejeita fora dos limites de cada campo', () => {
+describe('invalid inputs', () => {
+  it('rejects out-of-range values per field', () => {
     for (const expression of [
       '60 0 * * *',
       '0 24 * * *',
@@ -244,7 +244,7 @@ describe('entradas inválidas', () => {
     }
   });
 
-  it('rejeita nomes, macros e extensões não suportadas', () => {
+  it('rejects names, macros and unsupported extensions', () => {
     for (const expression of [
       '0 0 * * MON',
       '0 0 1 JAN *',
@@ -259,14 +259,14 @@ describe('entradas inválidas', () => {
     }
   });
 
-  it('rejeita step zero', () => {
+  it('rejects step zero', () => {
     assertWrongPattern('*/0 * * * *');
     assertWrongPattern('0-10/0 * * * *');
   });
 });
 
-describe('steps em campos 1-based (dia, mês)', () => {
-  it('0 0 */2 * * começa no dia 1 (sem dia 0)', () => {
+describe('steps in 1-based fields (day, month)', () => {
+  it('0 0 */2 * * starts at day 1 (no day 0)', () => {
     const schedules = getSchedules('0 0 */2 * *');
     assert.equal(
       schedules.some((item) => item.day === 0),
@@ -278,14 +278,14 @@ describe('steps em campos 1-based (dia, mês)', () => {
     );
   });
 
-  it('0 0 1 */2 * começa no mês 1 (sem mês 0)', () => {
+  it('0 0 1 */2 * starts at month 1 (no month 0)', () => {
     assert.deepEqual(
       getSchedules('0 0 1 */2 *').map((item) => item.month),
       range(1, 11, 2)
     );
   });
 
-  it('*/2 em minuto e hora continua começando em 0', () => {
+  it('*/2 on minute and hour still starts at 0', () => {
     assert.deepEqual(
       getSchedules('*/15 0 * * *').slice(0, 4),
       [
@@ -302,8 +302,8 @@ describe('steps em campos 1-based (dia, mês)', () => {
   });
 });
 
-describe('dia do mês OR dia da semana (crontab(5))', () => {
-  it('ambos restritos: une schedules de weekday e de day/month', () => {
+describe('day of month OR day of week (crontab(5))', () => {
+  it('both restricted: merges weekday and day/month schedules', () => {
     assert.deepEqual(getSchedules('0 0 1 * 1'), [
       { weekday: 1, hour: 0, minute: 0 },
       ...range(1, 12).map((month) => ({
@@ -315,13 +315,13 @@ describe('dia do mês OR dia da semana (crontab(5))', () => {
     ]);
   });
 
-  it('só weekday restrito: não gera day/month', () => {
+  it('only weekday restricted: does not emit day/month', () => {
     assert.deepEqual(getSchedules('0 0 * * 1'), [
       { weekday: 1, hour: 0, minute: 0 },
     ]);
   });
 
-  it('só day restrito: não gera weekday', () => {
+  it('only day restricted: does not emit weekday', () => {
     assert.deepEqual(
       getSchedules('0 0 15 * *'),
       range(1, 12).map((month) => ({
@@ -334,8 +334,8 @@ describe('dia do mês OR dia da semana (crontab(5))', () => {
   });
 });
 
-describe('datas impossíveis', () => {
-  it('aceita sintaxe e retorna lista vazia para 30/31 em meses curtos', () => {
+describe('impossible dates', () => {
+  it('accepts syntax and returns empty list for 30/31 in short months', () => {
     assert.deepEqual(getSchedules('0 0 30 2 *'), []);
     assert.deepEqual(getSchedules('0 0 31 2 *'), []);
     assert.deepEqual(getSchedules('0 0 31 4 *'), []);

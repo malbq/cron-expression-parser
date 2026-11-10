@@ -1,12 +1,12 @@
 # cron-expression-parser
 
-Parser de expressões cron de **5 campos**:
+5-field cron expression parser:
 
 ```text
-minuto  hora  dia-do-mês  mês  dia-da-semana
+minute  hour  day-of-month  month  day-of-week
 ```
 
-## Uso
+## Usage
 
 ```js
 import { getSchedules, combine, cronRegExp, extract } from 'cron-expression-parser';
@@ -15,44 +15,44 @@ getSchedules('0 0 1 * *');
 // → [{ month: 1, day: 1, hour: 0, minute: 0 }, … { month: 12, day: 1, hour: 0, minute: 0 }]
 ```
 
-### API pública
+### Public API
 
-| Export | Descrição |
+| Export | Description |
 | --- | --- |
-| `getSchedules(expression)` | Parseia a expressão e devolve a lista de schedules |
-| `combine(a, b)` | Produto cartesiano de componentes (filtra dias inválidos no mês) |
-| `cronRegExp` | RegExp da expressão completa |
-| `extract(match, field)` | Expande um campo a partir do match da regexp |
+| `getSchedules(expression)` | Parses the expression and returns the list of schedules |
+| `combine(a, b)` | Cartesian product of components (drops invalid days in the month) |
+| `cronRegExp` | RegExp for the full expression |
+| `extract(match, field)` | Expands a field from the regexp match |
 
-## O que aceita
+## What it accepts
 
-- Números nos intervalos: minuto `0–59`, hora `0–23`, dia `1–31`, mês `1–12`, weekday `0–6` (domingo–sábado)
-- `*` (todos), `*/n` (passo), listas `a,b`, intervalos `a-b`, intervalos com passo `a-b/n`
-- Quando **dia-do-mês** e **dia-da-semana** estão ambos restritos (não são `*`), o disparo segue `crontab(5)` (Vixie/cronie): casa se **qualquer** um dos dois campos casar (OR)
-- Datas impossíveis no calendário (ex.: `0 0 30 2 *`) são sintaxe válida e devolvem **lista vazia**
+- Numbers in ranges: minute `0-59`, hour `0-23`, day `1-31`, month `1-12`, weekday `0-6` (Sunday-Saturday)
+- `*` (all), `*/n` (step), lists `a,b`, ranges `a-b`, ranges with step `a-b/n`
+- When **day-of-month** and **day-of-week** are both restricted (not `*`), firing follows `crontab(5)` (Vixie/cronie): matches if **either** field matches (OR)
+- Impossible calendar dates (e.g. `0 0 30 2 *`) are valid syntax and return an **empty list**
 
-## O que não aceita
+## What it rejects
 
-- Nomes de dia/mês (`MON`, `JAN`, …)
+- Day/month names (`MON`, `JAN`, …)
 - Macros (`@daily`, `@hourly`, …)
-- Extensões `L`, `W`, `#`
-- Campo de segundos (6 campos) ou ano
-- Weekday `7` (use `0` para domingo)
-- Zeros à esquerda (`08`) e step `0`
+- Extensions `L`, `W`, `#`
+- Seconds field (6 fields) or year
+- Weekday `7` (use `0` for Sunday)
+- Leading zeros (`08`) and step `0`
 
-Expressões inválidas lançam `Error` com mensagem `Wrong pattern: …`.
+Invalid expressions throw `Error` with message `Wrong pattern: …`.
 
-## Formato da saída
+## Output format
 
-Cada item é um objeto com as chaves presentes na restrição:
+Each item is an object with the keys present in the restriction:
 
 ```js
-{ minute, hour }                 // só tempo
-{ weekday, hour, minute }        // dia da semana
-{ month, day, hour, minute }     // data no calendário
+{ minute, hour }                 // time only
+{ weekday, hour, minute }        // day of week
+{ month, day, hour, minute }     // calendar date
 ```
 
-Exemplos:
+Examples:
 
 ```js
 getSchedules('30 8 * * 1');
@@ -63,13 +63,13 @@ getSchedules('0 0 15 3 *');
 
 getSchedules('0 0 1 * 1');
 // → [{ weekday: 1, hour: 0, minute: 0 }, { month: 1, day: 1, … }, …]
-//    (OR: toda segunda OU todo dia 1)
+//    (OR: every Monday OR every day 1)
 
 getSchedules('0 0 30 2 *');
-// → []  // 30 de fevereiro não existe
+// → []  // February 30 does not exist
 ```
 
-## Testes
+## Tests
 
 ```bash
 npm test
